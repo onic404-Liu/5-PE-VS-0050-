@@ -14,6 +14,8 @@ const c2=d.holdings.at(-1).code;
 mod=c=>c===c2?{z:"-",a:"-"}:{};await at('2026-12-28','09:05'); // 沒成交也沒委賣：第二次不得進場
 mod=c=>c===c2?{z:"-"}:{};await at('2026-12-28','09:10');        // 用委賣進場
 await at('2026-12-28','09:15');await at('2026-12-28','09:30');
+d=await api('?r=3');log('R3 empty',d.snapshots.length,d.holdings.length);
+await at('2026-12-29','09:05');await at('2026-12-29','09:30');d=await api('?r=3');log('R3',JSON.stringify(d.snapshots[0]),d.snapshots.length,d.holdings.map(h=>h.shares).join(),d.etf);
 await at('2027-01-11','10:00');await at('2027-01-29','10:00');
 d=await api('?r=2');log(JSON.stringify(d.snapshots[0]),d.snapshots.length,d.etf);
 log('R1 n',JSON.parse(kv.snapshots).length, 'last url codes',new URL(urls.at(-1)).searchParams.get('ex_ch'));
