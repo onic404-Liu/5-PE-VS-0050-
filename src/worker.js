@@ -1,5 +1,5 @@
 // AI 選股實驗 — 每一次選 5 檔 vs 0050（Cloudflare Worker）
-// GET /              圖表頁，分頁切換第一次／第二次
+// GET /              圖表頁，分頁切換每一次實驗
 // GET /api/data?r=2  指定某一次的紀錄（不帶 r 為第一次）
 // Cron 每個交易日台北 09:05–13:30 抓證交所報價，每一次各存一份到 KV
 
@@ -23,6 +23,14 @@ const ROUNDS = [
       { code: "6670", name: "復盛應用", mkt: "tse" },
       { code: "5288", name: "豐祥-KY", mkt: "tse" },
       { code: "6239", name: "力成", mkt: "tse" },
+    ] },
+  { id: "3", kv: "snapshots-r3", start: "2026-12-29", end: "2027-01-29",
+    holdings: [
+      { code: "3551", name: "世禾", mkt: "otc" },
+      { code: "2617", name: "台航", mkt: "tse" },
+      { code: "5871", name: "中租-KY", mkt: "tse" },
+      { code: "1707", name: "葡萄王", mkt: "tse" },
+      { code: "8016", name: "矽創", mkt: "tse" },
     ] },
 ];
 
@@ -337,11 +345,63 @@ body,.bg{background:var(--bg);transition:background .4s}
 <li>信心：55–65%。三人都沒有把握一定贏 0050</li></ul>
 <p class="muted">模擬辯論紀錄，不構成投資建議。</p>
 </section>
+<section data-round="3" hidden>
+<p class="muted">2026/12/28 由三個各自獨立的 Claude agent 進行。股價為 12/28 收盤，財報、營收、法人與本益比截至 12/24。主持人 Max 負責核對數字與計分。</p>
+<div class="flow"><span>29 檔候選</span><span>各自獨立選 7 檔</span><span>交叉質詢</span><span>最終 5 檔計分</span><span>同分由 Leo 投決定票</span></div>
+<p><b>題目：</b>使用者從 App 篩出 29 檔（毛利率高於 30%、預估本益比低於 15、營收創 12 個月新高），從中挑 5 檔。</p>
+<p><b>入選標準：</b>三人各排出最終五檔，第 1 名 5 分到第 5 名 1 分，加總取前五。以下本益比是 12/24 收盤價除以近四季 EPS，歷史區間為 2022 年至今。</p>
+<h3>三位分析師</h3>
+<div class="who">
+<div><b>🏛 Victor｜價值派</b><small>首選中租-KY。要求價格有獲利或資產支撐，拒絕重複買第一次實驗的股票。</small></div>
+<div><b>🚀 Ivy｜成長派</b><small>首選世禾。看營收與毛利率是否加速，以及成長是否已經出貨。</small></div>
+<div><b>🐆 Leo｜籌碼總經派</b><small>首選世禾。看有沒有人接手，並把支撐價換算成本益比。</small></div>
+</div>
+<h3>五檔的討論結果</h3>
+<div class="stk"><h4>① 世禾（3551）｜半導體與光電設備零件洗淨、再生</h4>
+<ul><li>本益比 14 倍，歷史中位 17.5 倍；Q3 EPS 3.52 元、年增約 70%，毛利率升到 42.1%</li>
+<li>看好的原因：外資連 7 個交易日買超，合計 233 張</li>
+<li class="warn">新廠 1 月起放量，但 1 月營收 2 月才公布，驗收前無法驗證；存貨年增超過 80%</li></ul>
+<div class="votes"><span>12 分</span><span>Victor 第 4</span><span>Ivy 第 1</span><span>Leo 第 1｜收盤跌破 148 元算看錯</span></div></div>
+<div class="stk"><h4>② 台航（2617）｜中小型散裝航運</h4>
+<ul><li>本益比 8.2 倍，歷史中位 8.8 倍；股價淨值比 0.65；11 月營收年增 31.6%</li>
+<li>看好的原因：外資近 10 日買超 482 張，股價站上 20 日均價，也能分散半導體風險</li>
+<li>攻防：12/24 外資轉賣 92 張，買盤能不能延續還不確定</li></ul>
+<div class="votes"><span>6 分</span><span>Victor 未選</span><span>Ivy 第 4｜跌破 27 元算看錯</span><span>Leo 第 2｜收盤跌破 27.7 元算看錯</span></div></div>
+<div class="stk"><h4>③ 中租-KY（5871）｜租賃與分期金融</h4>
+<ul><li>本益比 8.1 倍，低於歷史 25 分位的 10.1 倍；股價淨值比 0.93；殖利率 6.4%</li>
+<li>看好的原因：11 月營收年增回到 8.4%，投信持續買超</li>
+<li class="warn">只有 Victor 選。外資連 8 個交易日賣超，近 20 日股價跌 6.8%，Leo 第一輪直接淘汰它</li></ul>
+<div class="votes"><span>5 分</span><span>Victor 第 1｜跌破 88 元，或 12 月營收轉年減算看錯</span><span>Ivy 未選</span><span>Leo 未選</span></div></div>
+<div class="stk"><h4>④ 葡萄王（1707）｜保健食品與直銷</h4>
+<ul><li>本益比 10.9 倍，接近歷史最低的 10 倍；殖利率 7.7%，淨現金</li>
+<li>看好的原因：外資連 7 個交易日買超約 170 張，股價站上 20 日均價</li>
+<li class="warn">近 4 個月營收都年減，近四季 EPS 有 42% 來自去年 Q4。今年 Q4 若大減，就沒有看起來那麼便宜</li></ul>
+<div class="votes"><span>4 分</span><span>Victor 第 5｜跌破 74 元算看錯</span><span>Ivy 未選｜第一輪就淘汰</span><span>Leo 第 3｜跌破 76.4 元算看錯</span></div></div>
+<div class="stk"><h4>⑤ 矽創（8016）｜顯示驅動 IC</h4>
+<ul><li>本益比 11 倍，歷史中位 13.7 倍；11 月營收年增 24.9%，Q3 毛利率 34.6%</li>
+<li>看好的原因：股價站在 20 日均價上，投信近期轉買</li>
+<li class="warn">跟凱撒衛同為 4 分，靠 Leo 的決定票入選。第一次實驗也持有，兩次結果會有部分重疊</li></ul>
+<div class="votes"><span>4 分＋決定票</span><span>Victor 未選｜沒有安全邊際</span><span>Ivy 第 2</span><span>Leo 決定票｜跌破 240 元算看錯</span></div></div>
+<h3>沒選上的</h3>
+<ul><li>凱撒衛：4 分，決定票落敗，股價在均價下、成交量薄</li>
+<li>八方雲集、望隼：各 3 分，都只有一個人選</li>
+<li>AES-KY：2 分，第一次實驗已持有，只有 Leo 想再買</li>
+<li>嘉實、愛派司：各 1 分</li>
+<li>胡連：第一輪有兩人選，營收年增降到 3.3%、毛利率下滑，最後三人都放棄</li></ul>
+<h3>可驗證的預測</h3>
+<ul><li>各自的五檔報酬減 0050（2027/1/29）：Victor −3 到 +4、Ivy −3 到 +5、Leo −1 到 +4 個百分點</li>
+<li>2027/1/29 收盤價：世禾 148–174 元（Ivy）、150–170 元（Leo）；台航 27.5–31 元（Leo）；中租-KY 90–101 元（Victor）</li>
+<li>世禾 12 月營收 3.0–3.45 億元（Leo，2027/1/10 驗證）</li>
+<li>2026 Q4 EPS：世禾 3.2–3.8 元、中租-KY 2.4–3.0 元（2027/3/31 前驗證）</li>
+<li>信心：52–55%。三人都沒有把握一定贏 0050</li></ul>
+<p class="muted">模擬辯論紀錄，不構成投資建議。</p>
+</section>
 </aside>
 <main>
 <div class="rounds" role="tablist" aria-label="選擇哪一次實驗">
 <button role="tab" data-r="1" aria-selected="true">第一次<small>12/10–1/8</small></button>
 <button role="tab" data-r="2" aria-selected="false">第二次<small>12/28–1/28</small></button>
+<button role="tab" data-r="3" aria-selected="false">第三次<small>12/29–1/29</small></button>
 </div>
 <div class="glass head"><h1>Claude 選的 5 檔 vs 0050</h1><div class="sub" id="status">載入中…</div></div>
 <div class="score">
@@ -426,7 +486,7 @@ function select(r){
     .catch(e=>{if(current===r)$("status").textContent="載入失敗："+e.message;});
 }
 document.querySelectorAll(".rounds button").forEach(b=>b.addEventListener("click",()=>select(b.dataset.r)));
-select(location.hash==="#2"?"2":"1");
+select([...document.querySelectorAll(".rounds button")].find(b=>"#"+b.dataset.r===location.hash)?.dataset.r||"1");
 </script><canvas id="water" aria-hidden="true"></canvas>
 <script>
 {const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
